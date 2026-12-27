@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>青禾镇年度报告：第 1 年（中期）</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,.10); --band: rgba(11,11,11,.07);
+  --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2;
+  --track: #cce3fd; --good: #0aac23; --warning: #fbb315; --critical: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,.10); --band: rgba(255,255,255,.09);
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef;
+    --track: #0f4a96;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 14px/1.55 system-ui, -apple-system, "PingFang SC", "Segoe UI", sans-serif;
+}
+main { max-width: 1160px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 17px; font-weight: 600; margin: 0; }
+h2 { font-size: 16px; font-weight: 600; margin: 36px 0 4px; }
+h3 { font-size: 14px; font-weight: 600; margin: 0; }
+p { margin: 0; }
+.quiet { color: var(--ink-2); font-size: 13px; }
+.top { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between; }
+.state { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; }
+.state svg { flex: none; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.hero { margin-top: 16px; }
+.hero .line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.hero .big { font-size: 52px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; }
+.meter { position: relative; height: 10px; border-radius: 5px; background: var(--track); margin: 14px 0 6px; }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--c1); }
+.meter b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--surface); }
+.marks { position: relative; height: 18px; color: var(--ink-2); font-size: 12px; }
+.marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.marks span:first-child { transform: none; } .marks span:last-child { transform: translateX(-100%); }
+.note { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; }
+.note svg { flex: none; margin-top: 3px; }
+.raw { overflow-wrap: anywhere; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+.tile .value { font-size: 26px; font-weight: 600; line-height: 1.25; margin: 2px 0; }
+.filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; }
+.filter div { display: inline-flex; border: 1px solid var(--ring); border-radius: 8px; background: var(--surface); padding: 2px; }
+button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+button:hover { background: var(--band); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+button:focus-visible, svg:focus-visible, .scroll:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+figure { margin: 0; position: relative; }
+figure header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+figure header button { font-size: 12px; color: var(--ink-2); padding: 2px 8px; flex: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid; border-radius: 1px; flex: none; }
+.plot { margin-top: 8px; }
+.plot svg { display: block; width: 100%; touch-action: pan-y; }
+.plot text { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.plot text.end { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.tip {
+  position: absolute; pointer-events: none; z-index: 5; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--ring); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.14); white-space: nowrap; display: none;
+}
+.tip div { display: flex; align-items: center; gap: 7px; }
+.tip b { font-variant-numeric: tabular-nums; min-width: 42px; }
+.tip span { color: var(--ink-2); }
+.scroll { overflow: auto; max-height: 260px; margin-top: 10px; }
+.wide { overflow-x: auto; max-height: none; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-weight: 500; color: var(--ink-2); font-size: 12px; background: var(--surface); position: sticky; top: 0; }
+th:first-child, td:first-child, .left { text-align: left; }
+th:first-child, td:first-child { padding-left: 0; }
+tr:last-child td { border-bottom: 0; }
+td .key { margin-right: 8px; vertical-align: middle; }
+.paper { color: var(--ink-2); }
+.stale { opacity: .55; }
+@media (max-width: 860px) {
+  .grid { grid-template-columns: 1fr; } .tiles { grid-template-columns: 1fr 1fr; }
+  main { padding: 16px 12px 40px; } .hero .big { font-size: 48px; }
+}
+@media (max-width: 430px) { .card { padding: 14px 13px; } .tile .value { font-size: 22px; } button { padding: 5px 9px; } }
+
+main { max-width: 920px; font-size: 15px; line-height: 1.7; }
+h1 { font-size: 26px; line-height: 1.3; } h2 { font-size: 19px; margin: 40px 0 8px; }
+main > p, main > ul { max-width: 720px; } main > p + p { margin-top: 10px; }
+ul { margin: 0; padding-left: 20px; } li + li { margin-top: 8px; }
+.scroll.wide { margin-top: 12px; } .lead { margin-top: 10px; } table { font-size: 14px; } .note { max-width: 720px; }
+@media (max-width: 860px) { h1 { font-size: 22px; } }
+@media print { .card { break-inside: avoid; } figure header button { display: none; } }
+</style></head><body><main>
+<h1>青禾镇年度报告：第 1 年（中期）</h1>
+<p class="quiet lead">LifeLab 复现实验 World 1，种子 210801，100 位居民，五个模型各控制 20 人。数据到第 249 天，2026 年 12 月 25 日 21:22 生成。</p>
+<p class="lead">第 1 年到第 360 天才结束，现在过了 69%。表里的论文数值都是第 360 天的，眼下只能看走向，还不能算作复现成功或失败。</p>
+
+<h2>要点</h2>
+<ul>
+<li><b>财富集中得很快。</b>最富的十个人占全镇财富的 41.5%，基尼系数 0.6669。论文第 1 年末是 42.2% 和 0.6685，也就是说，还差 111 天，已经很接近那个水平。</li>
+<li><b>每五个人里约有一个没有净资产。</b>现在是 22 人，论文第 1 年末是 22 人。这个数起伏很大：第 180 天是 14 人，最多时到过 27 人。</li>
+<li><b>不同模型控制的居民，境况差得很远。</b>Ministral 组净资产中位数是 209，Llama 和 Qwen 两组只有 7.5 和 3.0。没有净资产的 22 人里，17 人在这两组。</li>
+<li><b>生活感受基本平稳。</b>全镇平均福利一直在 67.6 到 71.8 之间（第 30 天起），贫富拉开没有带来明显下降。</li>
+</ul>
+
+<h2>主要指标</h2>
+<div class="scroll wide "><table><thead><tr><th class=left>指标</th><th>第 90 天</th><th>第 180 天</th><th>第 249 天</th><th>论文第 360 天</th></tr></thead><tbody><tr><td class=left>财富基尼系数</td><td>0.5684</td><td>0.6212</td><td>0.6669</td><td><span class=paper>0.6685</span></td></tr><tr><td class=left>最富十人占全镇财富</td><td>32.6%</td><td>37.7%</td><td>41.5%</td><td><span class=paper>42.2%</span></td></tr><tr><td class=left>净资产不为正的居民</td><td>16 人</td><td>14 人</td><td>22 人</td><td><span class=paper>22 人</span></td></tr><tr><td class=left>只看有净资产的人，基尼系数</td><td>0.4862</td><td>0.5596</td><td>0.5729</td><td><span class=paper>0.5750</span></td></tr><tr><td class=left>朋友关系</td><td>260 对</td><td>385 对</td><td>424 对</td><td><span class=paper>453 对</span></td></tr><tr><td class=left>伴侣关系</td><td>26 对</td><td>23 对</td><td>28 对</td><td><span class=paper>27 对</span></td></tr><tr><td class=left>全镇平均福利</td><td>69.9</td><td>70.6</td><td>70.6</td><td><span class=paper>–</span></td></tr></tbody></table></div>
+<div class="grid" id="town"></div>
+<p class="quiet lead">灰色竖带是重大事件，空心点是论文第 360 天的数值。</p>
+
+<h2>五个模型的差别</h2>
+<p>Granite 和 Ministral 占着前十名的大部分位置，GLM 的席位比论文第 1 年少，Llama 和 Qwen 几乎进不了前十，这一点和论文一致。</p>
+<div class="scroll wide "><table><thead><tr><th class=left>模型</th><th>净资产中位数</th><th>净资产不为正</th><th>平均福利</th><th>前十名日均席位</th><th>论文第 1 年席位</th></tr></thead><tbody><tr><td class=left><i class="key" style="border-color:var(--c1)"></i>Granite</td><td>63.5</td><td>3 / 20</td><td>72.1</td><td>4.68</td><td><span class=paper>3.58</span></td></tr><tr><td class=left><i class="key" style="border-color:var(--c2)"></i>GLM</td><td>100.5</td><td>0 / 20</td><td>75.2</td><td>1.23</td><td><span class=paper>2.86</span></td></tr><tr><td class=left><i class="key" style="border-color:var(--c3)"></i>Ministral</td><td>209.0</td><td>2 / 20</td><td>74.2</td><td>4.03</td><td><span class=paper>3.54</span></td></tr><tr><td class=left><i class="key" style="border-color:var(--c4)"></i>Llama</td><td>7.5</td><td>8 / 20</td><td>64.6</td><td>0.03</td><td><span class=paper>0.02</span></td></tr><tr><td class=left><i class="key" style="border-color:var(--c5)"></i>Qwen</td><td>3.0</td><td>9 / 20</td><td>66.8</td><td>0.02</td><td><span class=paper>0.00</span></td></tr></tbody></table></div>
+<div class="grid" id="groups"></div>
+<p class="quiet lead">曲线是最近 14 天的平均，与论文画法相同。模拟币是小镇里的货币，每人开局 100。</p>
+
+<h2>最富的十个人</h2>
+<p>前十名换得很勤。第 30 天以来有 33 个人进过前十。第 120 天的前十名，现在只剩 4 位；第 180 天的还剩 7 位。</p>
+<div class="scroll wide "><table><thead><tr><th class=left>居民</th><th>模型</th><th>净资产</th><th>福利</th><th>进前十的天数（共 249 天）</th></tr></thead><tbody><tr><td class=left>方一苇（21 号）</td><td>Granite</td><td>526</td><td>78.7</td><td>240</td></tr><tr><td class=left>苏思源（38 号）</td><td>Ministral</td><td>455</td><td>79.9</td><td>218</td></tr><tr><td class=left>何予安（18 号）</td><td>Ministral</td><td>418</td><td>83.4</td><td>88</td></tr><tr><td class=left>沈星野（49 号）</td><td>Ministral</td><td>395</td><td>81.4</td><td>96</td></tr><tr><td class=left>夏云舟（20 号）</td><td>Ministral</td><td>337</td><td>82.4</td><td>67</td></tr><tr><td class=left>白初晴（62 号）</td><td>Granite</td><td>332</td><td>80.3</td><td>205</td></tr><tr><td class=left>闻江宁（73 号）</td><td>Granite</td><td>332</td><td>81.3</td><td>146</td></tr><tr><td class=left>林清和（80 号）</td><td>Ministral</td><td>324</td><td>77.2</td><td>61</td></tr><tr><td class=left>方予安（5 号）</td><td>Ministral</td><td>321</td><td>86.5</td><td>77</td></tr><tr><td class=left>林小满（0 号）</td><td>GLM</td><td>296</td><td>76.1</td><td>1</td></tr></tbody></table></div>
+
+<h2>朋友和伴侣</h2>
+<p>全镇现在有 424 对朋友、28 对伴侣，82% 的朋友关系跨了模型。朋友比伴侣稳定：第 120 天的 311 对朋友，现在还是朋友的有 231 对（74%）；当时的 25 对伴侣，还在一起的有 10 对（40%）。论文的年度对比从第 360 天起算，所以这两个数不能直接拿去比。</p>
+
+<h2>两次重大事件</h2>
+<p>限电检修和社区疫情发生的日子与论文完全相同，这次对全镇平均福利的影响都不到 1 分。灰字是论文数值。论文里疫情期间降了 1.5 分，这次只降了 0.6 分。影响更大的原料断供在第 254 至 267 天，还没发生。</p>
+<div class="scroll wide "><table><thead><tr><th class=left>事件</th><th>天数</th><th>之前 14 天</th><th>期间</th><th>之后 14 天</th></tr></thead><tbody><tr><td class=left>限电检修</td><td>45–48</td><td>69.2 <span class=paper>68.8</span></td><td>68.9 <span class=paper>69.2</span></td><td>68.9 <span class=paper>69.0</span></td></tr><tr><td class=left>社区疫情</td><td>156–168</td><td>69.8 <span class=paper>69.1</span></td><td>69.2 <span class=paper>67.6</span></td><td>70.5 <span class=paper>70.0</span></td></tr></tbody></table></div>
+
+<h2>读这份报告要注意</h2>
+<ul>
+<li>这是一个小镇的一次运行。模型的回答每次都不同，数字和论文有出入是正常的，不能靠这一次判断哪个模型更好。</li>
+<li>有两处人工干预。居民对同一题连续 8 次答错，程序会停下，经同意后移出原回答重问：第 107 天 12 号居民，重问 1 轮；第 249 天 83 号居民，重问 10 轮。规则和程序没有改过。</li>
+<li>到目前共发出 138,341 次模型请求，正常回答的费用约 242 元，是按标价估算的，预算上限 5,000 元。</li>
+</ul>
+<p class="quiet lead">论文指《What Aggregate Trends Conceal in a Generative Agent Society》，数值取自表 1 至表 4 和 4.2 节。净资产是现金加上工具的剩余价值和房产，减去贷款和欠租。</p>
+</main>
+<script>
+"use strict";
+const MODELS = ["Granite", "GLM", "Ministral", "Llama", "Qwen"];
+const COLOR = Object.fromEntries(MODELS.map((m, i) => [m, `var(--c${i + 1})`]));
+const RANGES = [["all", "已跑的天数"], ["90", "最近 90 天"], ["30", "最近 30 天"], ["full", "全程 1,080 天"]];
+const YEAR = 360, SVG = "http://www.w3.org/2000/svg";
+let state = null, range = "all", old = false;
+const tables = new Set();
+const $ = id => document.getElementById(id);
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "style") node.style.cssText = v; else if (k in node && k !== "role") node[k] = v; else node.setAttribute(k, v);
+  }
+  node.append(...kids.filter(k => k != null));
+  return node;
+}
+function draw(tag, props = {}, text) {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+  if (text != null) node.textContent = text;
+  return node;
+}
+const num = (v, digits = 0) => v == null ? "–" : (Math.abs(v) < .5 * 10 ** -digits ? 0 : v).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+const key = color => el("i", { className: "key", style: `border-color:${color}` });
+function when(ts) {
+  const d = new Date(ts * 1000), today = new Date(), next = new Date(); next.setDate(today.getDate() + 1);
+  const clock = d.toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
+  if (d.toDateString() === today.toDateString()) return `今天 ${clock}`;
+  if (d.toDateString() === next.toDateString()) return `明天 ${clock}`;
+  return `${d.getMonth() + 1} 月 ${d.getDate()} 日 ${clock}`;
+}
+function span(sec) {
+  if (sec < 90) return `${Math.max(0, Math.round(sec))} 秒`;
+  if (sec < 5400) return `${Math.round(sec / 60)} 分钟`;
+  return `${num(sec / 3600, sec < 36000 ? 1 : 0)} 小时`;
+}
+function icon(kind) {
+  const s = draw("svg", { width: 14, height: 14, viewBox: "0 0 14 14", "aria-hidden": "true" });
+  const fill = { running: "var(--good)", done: "var(--good)", warn: "var(--warning)", stuck: "var(--warning)", stopped: "var(--critical)", info: "var(--axis)", unknown: "var(--axis)" }[kind];
+  if (kind === "warn" || kind === "stuck") {
+    s.append(draw("path", { d: "M7 1 13.5 13H.5Z", fill }), draw("path", { d: "M7 5.4v3.4M7 10.6v.6", stroke: "#0b0b0b", "stroke-width": 1.5, "stroke-linecap": "round" }));
+  } else {
+    s.append(draw("circle", { cx: 7, cy: 7, r: 6.5, fill }));
+    if (kind === "running") s.append(draw("path", { d: "M5.6 4.4 9.8 7 5.6 9.6Z", fill: "#fff" }));
+    if (kind === "done") s.append(draw("path", { d: "M4 7.2 6.2 9.4 10 5", fill: "none", stroke: "#fff", "stroke-width": 1.6 }));
+    if (kind === "stopped") s.append(draw("rect", { x: 4.6, y: 4.6, width: 4.8, height: 4.8, fill: "#fff" }));
+    if (kind === "info" || kind === "unknown") s.append(draw("path", { d: "M7 6.4v3.6M7 3.9v.5", stroke: "var(--ink)", "stroke-width": 1.5, "stroke-linecap": "round" }));
+  }
+  return s;
+}
+const smooth = (list, n = 14) => list.map((_, i) => {
+  const part = list.slice(Math.max(i < 1 ? 0 : 1, i - n + 1), i + 1);
+  return part.reduce((a, b) => a + b, 0) / part.length;
+});
+
+/* ---------- line chart ---------- */
+function ticks(lo, hi, want) {
+  const raw = (hi - lo) / want, unit = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * unit).find(s => s >= raw * .999);
+  const out = [];
+  for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + step * 1e-6; v += step) out.push(+v.toFixed(6));
+  return out;
+}
+function chart(host, spec) {
+  let fig = host.querySelector(`[data-id="${spec.id}"]`);
+  if (!fig) {
+    fig = el("figure", { className: "card" });
+    fig.dataset.id = spec.id;
+    const toggle = el("button", { type: "button", onclick() { tables.has(spec.id) ? tables.delete(spec.id) : tables.add(spec.id); render(); } });
+    fig.append(el("header", {}, el("div", {}, el("h3"), el("p", { className: "quiet" })), toggle),
+      el("div", { className: "legend" }), el("div", { className: "plot" }), el("div", { className: "tip" }));
+    host.append(fig);
+  }
+  const today = state.day, first = range === "all" || range === "full" ? (spec.from ?? 0) : Math.max(spec.from ?? 0, today - +range + 1);
+  const last = range === "full" ? state.days : Math.max(today, first + 1);
+  fig.querySelector("h3").textContent = spec.title;
+  fig.querySelector("p").textContent = spec.sub;
+  const toggle = fig.querySelector("header button"), asTable = tables.has(spec.id);
+  toggle.textContent = asTable ? "看图" : "看表格";
+  toggle.setAttribute("aria-label", `${spec.title}：${toggle.textContent}`);
+  const refs = range === "full" && spec.paper ? spec.paper.map((v, i) => [YEAR * (i + 1), v]).filter(r => r[1] != null) : [];
+  const legend = fig.querySelector(".legend");
+  legend.replaceChildren(...(spec.lines.length > 1 ? spec.lines.map(l => el("span", {}, key(l.color), l.name)) : []));
+  if (refs.length) {
+    const dot = draw("svg", { width: 12, height: 12, "aria-hidden": "true" });
+    dot.append(draw("circle", { cx: 6, cy: 6, r: 4, fill: "var(--surface)", stroke: "var(--ink-2)", "stroke-width": 2 }));
+    legend.append(el("span", {}, dot, "论文年末值"));
+  }
+  legend.hidden = !legend.childNodes.length;
+  const plot = fig.querySelector(".plot"), tip = fig.querySelector(".tip");
+  const held = document.activeElement && plot.contains(document.activeElement);
+  if (asTable) {
+    tip.style.display = "none";
+    const rows = [];
+    for (let d = Math.min(today, last); d >= first; d--) rows.push(el("tr", {}, el("td", {}, `第 ${d} 天`), ...spec.lines.map(l => el("td", {}, l.values[d] == null ? "–" : spec.fmt(l.values[d])))));
+    const old = plot.querySelector(".scroll")?.scrollTop || 0;
+    const box = el("div", { className: "scroll", tabIndex: 0, role: "region", "aria-label": spec.title },
+      el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "天"), ...spec.lines.map(l => el("th", {}, l.name)))), el("tbody", {}, ...rows)));
+    plot.replaceChildren(box); box.scrollTop = old; if (held) box.focus({ preventScroll: true });
+    return;
+  }
+  const W = Math.max(260, plot.clientWidth || fig.clientWidth - 36), H = 206, m = { l: 40, r: spec.lines.length > 1 ? 10 : 46, t: 10, b: 24 };
+  const seen = spec.lines.flatMap(l => l.values.slice(first, today + 1)).filter(v => v != null).concat(refs.map(r => r[1]));
+  let lo = spec.zero ? 0 : Math.min(...seen), hi = Math.max(...seen);
+  if (spec.zero) hi = Math.max(hi, spec.least || 0) * 1.06 || 1; else { const pad = Math.max((hi - lo) * .12, spec.pad || .5); lo -= pad; hi += pad; }
+  if (hi <= lo) hi = lo + 1;
+  const X = d => m.l + (W - m.l - m.r) * (d - first) / (last - first), Y = v => m.t + (H - m.t - m.b) * (hi - v) / (hi - lo);
+  const svg = draw("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img",
+    "aria-label": `${spec.title}。第 ${today} 天：${spec.lines.map(l => `${spec.lines.length > 1 ? l.name + " " : ""}${spec.fmt(l.values[today])}`).join("，")}。用左右方向键逐日查看` });
+  for (const [a, b] of state.bands) if (b >= first && a <= last) {
+    const x = X(Math.max(a - .5, first)); svg.append(draw("rect", { x, y: m.t, width: Math.max(2, X(Math.min(b + .5, last)) - x), height: H - m.t - m.b, fill: "var(--band)" }));
+  }
+  const marks = ticks(lo, hi, 4), places = Math.max(...marks.map(v => (String(v).split(".")[1] || "").length));
+  for (const v of marks) {
+    svg.append(draw("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)" }));
+    svg.append(draw("text", { x: m.l - 7, y: Y(v) + 4, "text-anchor": "end" }, num(v, places)));
+  }
+  const room = (W - m.l - m.r) / 58, step = [1, 2, 5, 10, 15, 30, 60, 90, 180, 360].find(s => (last - first) / s <= room) || 360;
+  for (let d = Math.ceil(first / step) * step; d <= last; d += step) svg.append(draw("text", { x: X(d), y: H - 7, "text-anchor": d === last && m.r < 20 ? "end" : "middle" }, num(d)));
+  for (const line of spec.lines) {
+    let path = "", pen = false;
+    for (let d = first; d <= today; d++) {
+      const v = line.values[d];
+      if (v == null) { pen = false; continue; }
+      path += `${pen ? "L" : "M"}${X(d).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true;
+    }
+    svg.append(draw("path", { d: path, fill: "none", stroke: line.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  }
+  for (const [d, v] of refs) svg.append(draw("circle", { cx: X(d), cy: Y(v), r: 4, fill: "var(--surface)", stroke: "var(--ink-2)", "stroke-width": 2 }));
+  if (spec.lines.length === 1 && spec.lines[0].values[today] != null) {
+    const v = spec.lines[0].values[today];
+    svg.append(draw("circle", { cx: X(today), cy: Y(v), r: 4, fill: spec.lines[0].color, stroke: "var(--surface)", "stroke-width": 2 }));
+    svg.append(draw("text", { x: X(today) + 8, y: Y(v) + 4, class: "end" }, spec.fmt(v)));
+  }
+  const hair = draw("line", { y1: m.t, y2: H - m.b, stroke: "var(--axis)", visibility: "hidden" });
+  const dots = spec.lines.map(l => draw("circle", { r: 4, fill: l.color, stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }));
+  svg.append(hair, ...dots);
+  function show(d) {
+    d = Math.max(first, Math.min(last, d)); fig.dataset.at = d;
+    const ref = refs.find(r => Math.abs(r[0] - d) <= (last - first) / 100);
+    if (d > today && !ref) d = today;
+    if (ref && d > today) d = ref[0];
+    hair.setAttribute("x1", X(d)); hair.setAttribute("x2", X(d)); hair.setAttribute("visibility", "visible");
+    spec.lines.forEach((l, i) => {
+      const v = l.values[d];
+      dots[i].setAttribute("visibility", v == null ? "hidden" : "visible");
+      if (v != null) { dots[i].setAttribute("cx", X(d)); dots[i].setAttribute("cy", Y(v)); }
+    });
+    const event = state.bandNames.filter(e => d >= e.start && d <= e.end).map(e => e.name).join("、");
+    tip.replaceChildren(el("div", {}, el("span", {}, `第 ${d} 天${event ? ` · ${event}` : ""}`)),
+      ...(d <= today ? spec.lines.map(l => el("div", {}, key(l.color), el("b", {}, l.values[d] == null ? "–" : spec.fmt(l.values[d])), el("span", {}, l.name))) : []),
+      ...(ref ? [el("div", {}, key("var(--ink-2)"), el("b", {}, spec.fmt(ref[1])), el("span", {}, `论文第 ${ref[0]} 天`))] : []));
+    tip.style.display = "block";
+    const box = plot.getBoundingClientRect(), base = fig.getBoundingClientRect(), at = X(d) * box.width / W + box.left - base.left;
+    const left = at + 14 + tip.offsetWidth > base.width ? at - 14 - tip.offsetWidth : at + 14;
+    tip.style.left = `${Math.max(4, left)}px`; tip.style.top = `${box.top - base.top + 12}px`;
+  }
+  function hide() { delete fig.dataset.at; tip.style.display = "none"; hair.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); }
+  const find = e => { const b = svg.getBoundingClientRect(); return Math.round(first + ((e.clientX - b.left) * W / b.width - m.l) / (W - m.l - m.r) * (last - first)); };
+  svg.addEventListener("pointermove", e => show(find(e)));
+  svg.addEventListener("pointerdown", e => show(find(e)));
+  svg.addEventListener("pointerleave", hide);
+  svg.addEventListener("focus", () => { if (svg.matches(":focus-visible")) show(+(fig.dataset.at ?? today)); });
+  svg.addEventListener("blur", hide);
+  svg.addEventListener("keydown", e => {
+    const move = { ArrowLeft: -1, ArrowRight: 1, PageUp: -30, PageDown: 30, Home: -1e6, End: 1e6 }[e.key];
+    if (move) { e.preventDefault(); show(Math.min(refs.length ? last : today, +(fig.dataset.at ?? today) + move)); }
+  });
+  const was = fig.dataset.at;
+  plot.replaceChildren(svg);
+  if (held) svg.focus({ preventScroll: true });
+  if (was != null) show(+was);
+}
+
+/* ---------- page ---------- */
+function table(host, head, rows, left = 1) {
+  const cell = (tag, c, i) => el(tag, i < left ? { className: "left" } : {}, ...(Array.isArray(c) ? c : [c]));
+  host.replaceChildren(el("table", {}, el("thead", {}, el("tr", {}, ...head.map((c, i) => cell("th", c, i)))),
+    el("tbody", {}, ...rows.map(r => el("tr", {}, ...r.map((c, i) => cell("td", c, i)))))));
+}
+
+state = {"day": 249, "days": 360, "bands": [[45, 48], [156, 168]], "bandNames": [{"name": "限电检修", "start": 45, "end": 48, "going": false, "before": 69.15, "during": 68.9, "after": 68.93}, {"name": "社区疫情", "start": 156, "end": 168, "going": false, "before": 69.79, "during": 69.19, "after": 70.49}], "town": {"gini": [0.0, 0.0678, 0.0962, 0.1248, 0.1626, 0.1809, 0.2104, 0.2266, 0.2411, 0.2559, 0.2631, 0.2721, 0.2827, 0.309, 0.3126, 0.3237, 0.3418, 0.345, 0.3613, 0.3719, 0.3734, 0.3865, 0.392, 0.3884, 0.3938, 0.4024, 0.4072, 0.3968, 0.3954, 0.4061, 0.4099, 0.4137, 0.4183, 0.4266, 0.4235, 0.4276, 0.4309, 0.4337, 0.4388, 0.4448, 0.4571, 0.4676, 0.4752, 0.4923, 0.482, 0.4864, 0.4874, 0.4871, 0.4797, 0.4904, 0.4951, 0.4975, 0.5032, 0.4983, 0.5015, 0.5072, 0.5058, 0.5117, 0.5121, 0.5116, 0.5141, 0.5211, 0.5183, 0.5242, 0.5286, 0.5287, 0.5369, 0.5405, 0.5448, 0.5461, 0.5411, 0.5377, 0.5366, 0.5314, 0.5331, 0.5346, 0.5357, 0.5342, 0.5306, 0.5387, 0.5427, 0.5481, 0.5534, 0.5467, 0.5449, 0.5486, 0.5583, 0.555, 0.5656, 0.5673, 0.5684, 0.5627, 0.5688, 0.5669, 0.5659, 0.577, 0.575, 0.5836, 0.5809, 0.584, 0.5876, 0.5844, 0.5822, 0.5845, 0.593, 0.5966, 0.5974, 0.5952, 0.5834, 0.5991, 0.6061, 0.6004, 0.5994, 0.6001, 0.6037, 0.6118, 0.602, 0.5969, 0.5989, 0.612, 0.612, 0.6147, 0.6145, 0.6096, 0.6147, 0.6232, 0.6183, 0.6168, 0.6184, 0.6145, 0.6179, 0.6229, 0.625, 0.6334, 0.6347, 0.6307, 0.6264, 0.632, 0.6284, 0.6303, 0.6316, 0.6385, 0.6296, 0.6275, 0.621, 0.623, 0.6167, 0.6277, 0.6304, 0.6327, 0.6372, 0.6382, 0.6308, 0.6301, 0.6313, 0.6222, 0.6217, 0.6202, 0.6216, 0.6037, 0.5962, 0.5856, 0.5848, 0.5822, 0.5776, 0.5795, 0.5814, 0.5907, 0.5965, 0.6004, 0.6097, 0.6159, 0.6159, 0.615, 0.6184, 0.6161, 0.6131, 0.6111, 0.6139, 0.616, 0.6212, 0.6218, 0.6152, 0.611, 0.6073, 0.6103, 0.6191, 0.6196, 0.6172, 0.6166, 0.6129, 0.6178, 0.6103, 0.6084, 0.6112, 0.6143, 0.6242, 0.6229, 0.6222, 0.6326, 0.6329, 0.6335, 0.6373, 0.6372, 0.6514, 0.6525, 0.6539, 0.6528, 0.6479, 0.6438, 0.6468, 0.6511, 0.6657, 0.6626, 0.662, 0.6812, 0.6744, 0.6755, 0.6803, 0.6809, 0.6794, 0.6725, 0.6797, 0.6737, 0.6722, 0.6755, 0.6727, 0.678, 0.6896, 0.6866, 0.6813, 0.6843, 0.6886, 0.6876, 0.6804, 0.6919, 0.6872, 0.6784, 0.6614, 0.6748, 0.6694, 0.6685, 0.674, 0.6709, 0.6653, 0.6669, 0.6635, 0.6698, 0.6689, 0.6669], "top": [10.0, 12.3, 12.9, 13.5, 14.7, 15.2, 16.3, 16.6, 17.0, 17.5, 17.9, 18.2, 18.7, 19.3, 19.4, 19.5, 19.9, 19.6, 20.1, 20.3, 20.6, 20.6, 20.8, 20.7, 20.7, 21.1, 21.2, 21.0, 21.1, 21.7, 21.9, 22.1, 22.1, 22.5, 21.9, 22.4, 22.9, 22.7, 22.6, 22.7, 23.1, 23.7, 23.8, 24.5, 23.9, 24.1, 24.0, 24.0, 24.1, 24.5, 24.8, 25.0, 25.5, 25.2, 25.7, 26.1, 26.4, 27.1, 27.2, 26.9, 26.9, 27.1, 27.2, 27.8, 27.9, 28.3, 28.6, 28.7, 29.0, 28.8, 28.6, 28.8, 28.8, 28.4, 28.6, 28.8, 28.8, 28.9, 28.8, 29.4, 29.7, 30.2, 30.7, 31.0, 31.2, 31.3, 31.7, 31.7, 32.7, 32.7, 32.6, 32.5, 32.9, 33.0, 33.1, 33.9, 34.0, 34.5, 34.7, 34.7, 35.2, 35.3, 35.3, 35.5, 35.9, 35.9, 36.3, 36.1, 35.2, 35.9, 36.1, 35.7, 36.1, 36.0, 36.5, 37.4, 36.8, 36.9, 37.1, 37.8, 37.9, 38.6, 38.7, 38.3, 38.7, 39.3, 38.9, 38.8, 38.9, 38.5, 39.0, 39.1, 39.2, 40.0, 40.3, 40.5, 40.4, 40.7, 40.6, 41.0, 41.1, 41.3, 40.6, 40.7, 40.4, 40.3, 40.0, 40.8, 40.8, 40.7, 40.9, 41.2, 41.2, 41.3, 41.4, 40.5, 40.7, 40.3, 40.4, 39.0, 38.4, 37.8, 37.7, 37.3, 36.9, 37.2, 37.0, 37.3, 37.6, 37.8, 38.0, 38.2, 37.9, 37.8, 37.6, 37.4, 37.3, 37.3, 37.5, 37.3, 37.7, 37.8, 37.2, 37.3, 36.9, 37.2, 38.0, 38.5, 38.9, 39.3, 39.1, 39.6, 39.7, 39.9, 40.5, 40.8, 41.7, 41.7, 41.7, 42.6, 42.6, 42.5, 42.7, 42.9, 43.5, 43.8, 43.9, 43.8, 43.1, 42.7, 42.6, 43.0, 44.0, 44.2, 44.2, 45.8, 45.3, 45.5, 45.7, 45.7, 45.4, 45.2, 45.2, 44.8, 44.7, 44.3, 43.8, 44.1, 44.3, 44.2, 43.5, 43.4, 43.6, 43.4, 42.8, 43.8, 44.0, 43.3, 42.3, 43.1, 43.2, 42.9, 43.1, 42.7, 42.8, 42.6, 42.0, 42.1, 41.8, 41.5], "poor": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 4, 7, 7, 8, 6, 5, 9, 8, 9, 10, 9, 11, 12, 12, 12, 13, 9, 11, 15, 13, 13, 14, 15, 12, 16, 16, 14, 15, 15, 17, 13, 14, 18, 17, 17, 16, 19, 16, 17, 16, 17, 16, 17, 16, 17, 18, 17, 17, 19, 22, 20, 18, 17, 20, 18, 19, 14, 17, 19, 16, 18, 22, 17, 17, 17, 14, 13, 13, 16, 13, 13, 14, 16, 14, 19, 13, 18, 16, 12, 14, 13, 15, 16, 14, 15, 15, 19, 16, 11, 11, 13, 18, 15, 15, 13, 21, 20, 21, 17, 20, 21, 26, 24, 23, 24, 23, 23, 22, 21, 22, 22, 19, 20, 25, 24, 23, 25, 24, 21, 21, 19, 21, 20, 22, 19, 18, 16, 16, 16, 21, 19, 17, 19, 16, 13, 19, 15, 17, 16, 16, 17, 19, 13, 14, 16, 15, 15, 10, 11, 11, 15, 14, 14, 12, 15, 15, 19, 16, 17, 17, 16, 17, 14, 14, 16, 19, 21, 16, 16, 16, 20, 16, 18, 21, 20, 16, 19, 18, 17, 16, 16, 18, 18, 17, 23, 23, 22, 21, 19, 17, 22, 20, 22, 19, 19, 18, 18, 21, 21, 22, 23, 21, 24, 20, 24, 21, 23, 19, 22, 24, 25, 25, 26, 23, 27, 24, 22, 22, 22, 21, 18, 20, 17, 14, 17, 23, 18, 19, 24, 22, 25, 22], "happy": [80, 74.0, 71.6, 72.0, 71.1, 71.5, 70.7, 70.8, 70.5, 70.7, 70.1, 70.0, 69.9, 69.7, 70.1, 70.6, 70.2, 70.4, 70.2, 70.3, 70.0, 70.0, 69.9, 69.9, 69.2, 70.0, 69.9, 70.3, 69.9, 69.4, 69.5, 69.4, 68.9, 69.3, 69.2, 69.3, 69.3, 69.6, 69.5, 69.0, 68.8, 69.1, 69.4, 68.4, 68.9, 68.8, 68.9, 68.6, 69.3, 68.9, 69.1, 69.2, 69.8, 68.9, 68.9, 68.7, 68.9, 69.1, 68.3, 68.8, 69.0, 68.6, 68.8, 68.7, 69.0, 68.3, 69.5, 69.9, 69.9, 69.8, 70.8, 69.7, 70.0, 70.2, 70.5, 70.2, 70.0, 70.4, 70.0, 70.1, 69.6, 69.6, 69.5, 69.1, 69.1, 69.2, 69.7, 69.7, 69.4, 69.3, 69.9, 69.5, 68.9, 68.8, 69.2, 68.8, 69.4, 69.4, 69.7, 69.3, 69.3, 69.6, 69.8, 70.3, 69.5, 69.7, 69.6, 70.1, 70.1, 69.6, 69.0, 69.0, 69.1, 69.2, 69.8, 69.0, 69.5, 69.3, 69.4, 69.7, 70.2, 69.8, 69.6, 69.7, 69.7, 69.6, 69.5, 69.7, 69.4, 69.9, 69.1, 69.7, 69.2, 69.7, 69.3, 69.3, 69.3, 69.4, 69.3, 69.9, 69.7, 69.3, 69.6, 69.9, 70.1, 69.5, 70.0, 70.1, 70.0, 69.6, 69.1, 69.7, 69.3, 70.0, 69.7, 70.4, 70.5, 69.2, 69.3, 68.7, 68.3, 67.6, 68.4, 68.7, 69.1, 69.4, 69.6, 70.1, 70.6, 70.5, 70.5, 69.9, 70.0, 70.4, 70.1, 70.6, 71.1, 71.1, 70.7, 70.4, 70.6, 70.5, 70.5, 71.4, 71.5, 71.0, 70.0, 70.2, 70.4, 70.5, 70.8, 70.8, 71.1, 71.2, 70.7, 70.8, 70.7, 71.5, 71.8, 71.3, 70.8, 71.1, 71.2, 70.6, 70.7, 70.3, 70.4, 70.2, 70.2, 70.5, 70.7, 70.5, 70.0, 70.6, 71.0, 69.4, 69.8, 69.3, 69.8, 69.0, 69.4, 70.3, 69.6, 70.3, 70.9, 70.3, 70.0, 69.9, 69.7, 70.5, 70.5, 70.2, 69.9, 69.8, 69.9, 69.9, 69.2, 70.2, 70.5, 70.1, 71.1, 70.7, 71.2, 70.9, 70.9, 70.5, 70.8, 70.5, 70.8, 70.6], "ties": [0, 0, 0, 1, 1, 2, 6, 13, 15, 17, 22, 29, 33, 34, 38, 40, 46, 53, 55, 56, 58, 61, 62, 65, 69, 70, 73, 77, 82, 83, 84, 88, 93, 98, 104, 107, 116, 122, 124, 130, 128, 131, 134, 139, 144, 145, 148, 152, 156, 160, 164, 167, 169, 170, 173, 175, 178, 183, 186, 187, 190, 191, 192, 197, 198, 200, 206, 208, 212, 215, 216, 219, 219, 223, 223, 227, 228, 232, 232, 235, 240, 239, 243, 244, 247, 252, 254, 256, 258, 259, 260, 260, 262, 263, 263, 265, 268, 271, 274, 274, 276, 278, 281, 281, 282, 286, 289, 288, 286, 286, 292, 297, 296, 296, 299, 303, 305, 307, 309, 311, 311, 315, 316, 316, 314, 317, 319, 321, 322, 324, 325, 328, 328, 328, 333, 338, 339, 338, 337, 343, 345, 342, 342, 344, 347, 346, 346, 345, 348, 351, 349, 350, 351, 353, 353, 354, 353, 354, 355, 357, 360, 363, 365, 368, 371, 372, 374, 374, 377, 380, 382, 383, 381, 381, 383, 383, 384, 384, 381, 384, 385, 387, 387, 385, 384, 385, 390, 391, 387, 393, 393, 393, 395, 397, 400, 399, 397, 399, 401, 404, 408, 408, 408, 406, 404, 406, 406, 408, 407, 408, 407, 407, 410, 407, 408, 406, 408, 406, 404, 402, 406, 406, 409, 407, 407, 406, 407, 406, 409, 411, 410, 413, 419, 420, 418, 420, 419, 421, 418, 420, 425, 427, 428, 426, 428, 426, 426, 422, 424, 424]}, "groups": {"worth": {"Granite": [100.0, 88.0, 85.0, 91.0, 93.5, 96.5, 102.0, 101.5, 106.5, 108.5, 114.0, 114.4, 117.3, 118.0, 118.5, 124.0, 124.5, 131.0, 132.5, 136.0, 135.0, 136.0, 141.5, 148.0, 149.0, 152.5, 153.0, 154.1, 152.0, 150.5, 154.8, 151.8, 151.2, 149.6, 158.0, 155.2, 151.8, 161.7, 162.0, 168.0, 168.5, 168.5, 171.0, 172.0, 173.5, 170.0, 167.5, 168.0, 167.5, 166.0, 164.1, 169.5, 165.4, 165.3, 169.2, 174.5, 178.5, 176.5, 177.0, 180.8, 178.2, 174.7, 177.6, 176.0, 172.9, 175.3, 177.8, 176.7, 176.6, 174.0, 166.4, 161.3, 159.1, 161.4, 156.2, 149.0, 139.5, 141.3, 144.2, 136.2, 147.1, 145.5, 145.9, 140.8, 130.1, 134.9, 128.2, 123.1, 118.5, 130.9, 130.6, 129.2, 128.7, 127.1, 131.0, 129.9, 124.3, 127.0, 118.0, 118.9, 105.3, 102.5, 108.7, 118.6, 109.5, 105.5, 105.5, 104.0, 106.0, 107.0, 112.5, 116.0, 109.0, 112.0, 113.5, 108.5, 108.5, 111.0, 110.0, 111.0, 111.0, 109.0, 108.5, 107.5, 108.3, 98.5, 100.0, 103.0, 109.5, 109.0, 113.5, 118.0, 115.8, 108.2, 96.5, 99.5, 102.0, 105.0, 105.5, 89.5, 92.0, 92.5, 98.0, 92.0, 89.0, 88.5, 89.5, 91.9, 92.3, 95.5, 97.0, 95.0, 88.0, 90.5, 88.0, 89.5, 89.5, 90.0, 88.0, 92.5, 96.5, 97.0, 93.5, 91.5, 92.0, 97.5, 99.5, 104.5, 106.5, 103.0, 100.5, 99.5, 97.0, 96.0, 94.5, 99.5, 101.0, 95.5, 95.5, 93.0, 90.0, 89.5, 92.5, 94.0, 90.0, 88.0, 87.0, 90.0, 87.5, 86.5, 79.5, 75.5, 77.5, 82.0, 82.0, 91.0, 86.5, 88.0, 84.5, 83.5, 83.0, 87.0, 81.5, 83.0, 81.0, 79.0, 79.5, 72.5, 76.0, 82.5, 81.5, 76.0, 72.5, 72.0, 68.0, 59.0, 61.0, 56.0, 54.0, 49.5, 51.5, 63.0, 62.5, 62.5, 60.0, 57.5, 61.5, 64.5, 51.5, 53.5, 57.5, 55.0, 46.5, 49.5, 47.0, 45.0, 48.0, 51.0, 50.0, 46.5, 48.0, 49.5, 50.0, 51.5, 48.5, 44.0, 46.5, 51.0, 61.5, 63.5], "GLM": [100.0, 89.0, 84.0, 84.0, 93.5, 96.5, 97.5, 101.0, 102.0, 104.5, 106.1, 111.0, 114.5, 116.5, 118.5, 124.5, 124.0, 132.5, 133.5, 135.5, 140.0, 146.0, 132.5, 141.0, 141.9, 138.3, 136.5, 141.2, 142.6, 145.0, 141.5, 144.0, 145.5, 151.0, 155.0, 157.0, 154.5, 156.0, 157.0, 157.4, 159.3, 157.0, 162.0, 158.5, 165.4, 166.8, 167.2, 167.8, 170.0, 169.4, 166.3, 164.8, 161.3, 158.8, 157.0, 158.0, 154.8, 153.8, 141.4, 148.2, 147.0, 148.4, 154.8, 157.0, 160.7, 158.1, 161.5, 158.5, 155.0, 153.2, 156.2, 153.6, 155.0, 154.9, 155.8, 163.5, 164.7, 162.1, 158.5, 157.9, 165.3, 160.8, 145.2, 153.7, 139.0, 139.0, 139.5, 138.5, 139.5, 135.5, 136.0, 136.0, 134.0, 133.5, 134.8, 136.4, 137.2, 131.5, 134.5, 135.0, 133.0, 130.5, 130.0, 129.0, 126.3, 127.3, 121.8, 121.6, 128.5, 129.1, 136.4, 135.5, 129.3, 139.2, 134.0, 133.8, 131.6, 129.4, 131.8, 125.8, 121.9, 119.0, 124.9, 120.2, 116.5, 115.8, 115.1, 121.0, 118.4, 118.3, 118.7, 116.8, 116.7, 112.0, 115.5, 116.8, 117.0, 121.0, 119.0, 117.1, 115.3, 122.4, 124.5, 125.5, 120.5, 119.6, 117.0, 112.4, 113.8, 121.2, 122.2, 120.6, 118.5, 115.9, 116.8, 120.0, 117.5, 121.5, 118.5, 122.5, 129.5, 129.5, 132.1, 130.5, 133.5, 111.0, 112.5, 119.8, 118.5, 117.5, 124.5, 120.4, 116.3, 113.0, 117.5, 119.1, 117.1, 122.9, 120.4, 131.3, 127.8, 119.1, 124.4, 121.3, 126.8, 129.0, 139.9, 143.3, 131.3, 111.5, 123.3, 121.3, 124.2, 127.0, 123.9, 115.8, 110.5, 114.8, 105.7, 98.5, 92.8, 91.7, 90.5, 85.9, 76.8, 79.6, 78.9, 81.4, 79.8, 76.2, 84.6, 86.5, 76.4, 82.8, 85.2, 80.3, 82.6, 80.5, 78.5, 75.0, 77.0, 75.5, 72.0, 79.0, 78.0, 70.0, 81.5, 86.0, 85.5, 80.0, 79.5, 85.5, 84.0, 84.0, 89.0, 89.5, 95.0, 92.5, 96.0, 89.0, 86.5, 92.0, 81.0, 88.0, 89.0, 95.5, 104.5, 102.0, 103.0, 100.5], "Ministral": [100.0, 87.5, 85.5, 86.5, 90.5, 92.0, 97.0, 97.0, 103.0, 101.5, 107.0, 111.0, 109.0, 109.0, 118.5, 120.0, 119.5, 123.5, 122.0, 120.5, 124.0, 125.0, 128.5, 132.0, 134.5, 134.5, 135.5, 134.5, 137.5, 132.5, 130.0, 130.0, 135.5, 139.5, 140.0, 135.0, 140.0, 142.0, 147.0, 153.0, 153.5, 153.0, 148.5, 146.5, 147.0, 144.0, 144.0, 153.0, 150.5, 150.5, 147.5, 146.5, 144.5, 145.0, 146.5, 146.5, 148.0, 145.0, 144.0, 144.5, 146.0, 149.5, 147.5, 149.0, 155.5, 153.0, 154.0, 149.0, 152.0, 153.5, 154.0, 158.5, 160.0, 162.0, 163.5, 167.0, 165.5, 161.0, 157.5, 153.5, 156.5, 157.0, 157.0, 153.5, 152.0, 148.5, 148.0, 148.0, 140.5, 136.5, 132.0, 129.0, 132.5, 136.5, 139.0, 137.5, 134.5, 134.5, 131.5, 134.0, 130.0, 135.0, 134.0, 136.0, 136.5, 140.5, 134.0, 134.0, 144.0, 145.5, 147.5, 149.5, 150.5, 149.0, 151.0, 140.5, 145.0, 145.0, 152.5, 148.5, 142.5, 144.0, 142.0, 140.0, 137.0, 134.5, 137.0, 137.5, 140.0, 148.0, 143.0, 150.5, 148.0, 143.5, 140.5, 139.5, 139.5, 137.5, 139.5, 138.5, 134.5, 136.5, 134.0, 132.5, 130.0, 141.0, 144.0, 133.0, 132.5, 137.5, 131.5, 134.0, 139.5, 143.5, 141.0, 143.5, 146.5, 125.0, 126.0, 142.5, 145.0, 145.0, 136.0, 145.0, 140.5, 139.5, 142.0, 144.0, 144.5, 146.5, 148.0, 147.5, 154.5, 153.0, 158.0, 162.5, 158.5, 156.0, 158.5, 156.0, 153.0, 156.5, 155.5, 155.0, 152.5, 152.0, 146.0, 140.0, 138.0, 135.5, 138.0, 133.0, 133.5, 134.5, 135.5, 139.0, 137.0, 136.0, 139.5, 139.5, 143.0, 147.5, 152.5, 156.5, 164.0, 169.5, 175.0, 177.5, 181.0, 188.0, 199.0, 208.0, 209.0, 207.5, 213.5, 214.0, 224.5, 210.5, 206.5, 220.5, 209.0, 194.5, 204.5, 200.0, 194.0, 209.0, 211.0, 209.0, 221.5, 224.0, 225.0, 236.0, 237.0, 246.5, 253.5, 239.5, 226.5, 211.0, 207.0, 219.5, 209.0, 224.5, 224.5, 203.5, 176.5, 176.0, 188.0, 204.0, 204.0, 209.0], "Llama": [100.0, 85.0, 73.0, 72.5, 72.5, 66.5, 58.5, 54.5, 49.0, 53.5, 52.0, 46.5, 47.5, 34.5, 37.5, 35.5, 39.5, 44.5, 34.0, 33.5, 34.5, 33.0, 31.5, 42.5, 37.0, 38.0, 30.0, 41.0, 41.5, 42.5, 42.0, 34.5, 30.0, 30.5, 25.5, 23.0, 21.5, 17.5, 15.0, 11.5, 19.0, 13.5, 16.5, 7.0, 11.5, 13.0, 10.0, 10.0, 15.0, 13.5, 10.0, 10.5, 9.0, 12.0, 6.0, 6.0, 10.5, 6.0, 12.5, 15.5, 8.5, 3.0, 7.5, 9.0, 7.0, 6.0, 6.0, 6.0, 4.5, 3.0, 3.0, 4.0, 2.0, 5.5, 11.5, 6.0, 8.0, 9.0, 8.5, 7.0, 3.0, 8.0, 10.0, 16.0, 15.0, 13.0, 11.0, 11.5, 14.5, 9.0, 11.5, 16.0, 11.5, 12.0, 10.0, 9.5, 14.0, 17.0, 13.0, 19.0, 18.5, 17.0, 16.0, 10.5, 10.5, 6.0, 13.0, 8.5, 11.5, 14.0, 12.0, 9.0, 6.0, 5.0, 8.0, 9.0, 11.0, 12.5, 9.5, 7.5, 6.5, 5.5, 6.5, 9.0, 4.0, 2.5, 4.0, 3.0, 1.5, 5.0, 9.0, 1.5, 2.0, 3.0, 1.5, 4.0, 4.5, 10.5, 7.5, 10.0, 10.0, 13.0, 14.0, 15.0, 14.0, 20.5, 16.0, 17.5, 17.0, 17.0, 8.5, 11.0, 17.0, 18.0, 21.0, 23.0, 21.5, 22.5, 23.0, 28.0, 30.0, 21.0, 24.0, 28.0, 28.5, 34.0, 27.0, 19.0, 25.5, 20.0, 17.5, 14.0, 13.5, 10.5, 12.0, 10.0, 9.0, 7.5, 8.5, 9.5, 10.5, 10.0, 8.0, 5.0, 1.5, 4.5, 8.5, 8.0, 7.5, 7.5, 2.5, 6.5, 6.0, 13.0, 9.5, 15.5, 16.0, 11.0, 13.0, 15.5, 9.5, 7.0, 12.0, 12.5, 7.0, 9.0, 11.5, 13.5, 14.0, 14.5, 4.0, 10.5, 9.5, 16.5, 17.0, 11.0, 13.5, 12.0, 10.5, 4.5, 6.0, 13.5, 11.0, 16.0, 12.5, 5.0, 6.0, 9.0, 5.0, 3.0, 6.5, 3.5, 1.0, 5.5, 8.0, 5.0, 5.0, 2.0, 8.5, 10.0, 8.5, 10.0, 9.0, 3.0, 6.5, 3.0, 3.0, 2.0, 0.5, 7.5], "Qwen": [100.0, 86.5, 72.5, 72.0, 69.0, 61.5, 55.5, 50.0, 45.0, 41.5, 37.0, 40.5, 44.0, 40.5, 43.5, 44.5, 37.0, 37.0, 33.5, 30.0, 26.5, 23.0, 18.5, 17.0, 12.0, 6.0, 5.0, 6.5, 4.5, 2.5, 4.5, 3.0, 3.5, 5.0, 8.0, 6.0, 3.0, 4.0, 1.0, 6.0, 3.0, 4.0, 5.5, 5.5, 10.5, 12.5, 5.0, 10.0, 7.5, 2.5, 1.0, 0.0, -0.5, -2.5, -1.0, 3.0, -0.5, -1.0, -3.0, 1.5, 2.0, 2.5, 0.5, 2.5, 0.5, 1.0, 2.0, -1.5, -0.5, -0.5, 0.0, -2.0, 2.0, -0.5, 1.5, 2.5, 0.0, 0.0, 0.0, 0.0, 1.5, 0.0, 2.5, 9.5, 6.5, 6.5, 2.5, 6.0, 4.0, 4.0, 2.5, 3.5, 2.0, 7.0, 1.0, 0.0, 8.0, 6.5, 6.0, 1.0, 3.0, 5.5, 6.0, 1.0, 0.5, 7.0, 9.5, 8.0, 12.5, 9.0, 2.0, 14.0, 9.0, 1.0, 2.5, 0.0, -0.5, -1.5, -3.0, -1.5, -3.0, -1.5, -0.5, -0.5, 3.5, 0.0, 4.0, 5.0, 2.0, 3.5, 1.5, -1.0, -3.0, 0.5, -1.5, 3.0, 3.0, 0.0, 2.0, -1.0, -1.0, -2.5, 0.0, -1.0, -1.5, 0.0, -1.0, -3.0, -2.5, -0.5, -1.5, 0.5, 4.0, -1.5, 4.0, 2.5, 3.0, -2.0, -1.0, -1.5, 5.5, 8.0, 6.5, 9.0, 4.0, 5.5, 13.0, 16.5, 14.5, 15.0, 10.5, 9.0, 13.0, 16.5, 15.0, 13.0, 19.5, 19.0, 14.5, 16.5, 13.5, 15.0, 20.5, 27.5, 32.0, 27.0, 22.5, 26.5, 31.0, 29.5, 28.5, 30.0, 33.0, 35.0, 28.5, 26.0, 19.5, 27.0, 21.5, 21.0, 25.0, 19.0, 24.0, 26.0, 22.0, 16.5, 16.5, 19.5, 25.0, 27.0, 35.0, 22.0, 15.0, 16.0, 19.5, 13.0, 17.5, 20.0, 9.5, 13.0, 15.0, 12.5, 8.5, 3.0, 2.0, 4.0, 1.0, 2.0, 3.0, 8.0, 1.5, 1.0, 4.5, 12.5, 9.0, 11.0, 12.5, 14.5, 15.0, 12.0, 12.5, 10.5, 4.0, 0.5, 6.0, 3.5, 0.0, 2.5, 2.5, 3.0]}, "seats": {"Granite": [2.0, 1, 2.0, 3.0, 3.0, 2.8, 2.0, 2.0, 3.0, 3, 4, 4, 3.5, 4.0, 4, 5.0, 6.0, 5.5, 5.0, 5, 5.0, 5.0, 4.5, 5.0, 5.0, 4.0, 4, 5.0, 4, 4, 5.0, 4, 4, 4, 5.0, 5.0, 5.0, 5.333, 4, 5.0, 5.0, 4, 6, 5, 5, 5, 4, 4, 4, 4, 4.5, 5.333, 5, 5, 6, 6.0, 6.0, 6.0, 7.0, 6.0, 6.0, 6.0, 6.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7, 8.0, 8.0, 8.0, 8.0, 8.0, 7, 7, 7, 7.0, 6, 7, 7, 7, 7.0, 6, 6.0, 6, 5.5, 6.0, 6.0, 6, 6, 6, 6, 6, 6, 6, 6.0, 5, 5, 5, 6.0, 6, 6, 6, 6, 6, 6, 5.5, 6.0, 5, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 5, 5, 5, 5, 6.0, 6.0, 6.0, 6, 6, 6.0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 5.5, 5, 5, 6.0, 6.0, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 4, 4, 3, 3.333, 3.0, 3.0, 3.0, 3.0, 2, 2, 3, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.0, 3.0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "GLM": [2.0, 4.0, 1, 1, 3, 3.8, 4, 4.0, 3, 3, 3.5, 3.0, 3.5, 2, 3.0, 2, 2, 2, 1, 2.0, 2, 2, 3, 3, 3, 4, 4, 3, 3.0, 3, 2, 3.0, 3.0, 3.0, 2.0, 3, 3, 3, 3, 3, 2, 2, 1.5, 2, 2, 3, 2, 3.0, 3.0, 2, 2, 1.333, 1.0, 1.0, 2.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0, 1, 1, 2, 2, 2.0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2.0, 2, 3.0, 2.0, 2.0, 1, 1, 1, 1, 2.0, 2.0, 2.0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.0, 3.0, 3.0, 3.0, 2, 2, 2, 2.0, 2.0, 2, 2.0, 2.0, 1, 2.0, 2.0, 2.0, 1.5, 1, 2.0, 2.0, 2.0, 2.0, 2.0, 2, 2, 2, 2, 2, 2, 2, 2, 2.0, 2.0, 2.0, 1, 1, 1, 2.0, 2.0, 1, 1, 1, 1, 1.0, 1.0, 1, 1, 1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.0], "Ministral": [2.0, 3.0, 4, 4, 3, 2, 3, 3, 3, 3.0, 2.5, 3, 3, 4.0, 3, 3, 2, 2.5, 4, 3, 3, 3, 2.5, 2, 2, 2, 2.0, 2, 3, 3.0, 3, 3, 3, 3, 3, 2, 2, 1.667, 3.0, 2, 3, 4.0, 2.5, 3.0, 3.0, 2.0, 4.0, 3, 3, 4.0, 3.5, 3.333, 4, 4, 2, 3, 4, 4, 3, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3.0, 2, 2, 2, 2, 2, 2, 2.0, 2.0, 1, 2.0, 1, 2.0, 2.0, 2, 3.0, 3, 3.0, 3.5, 3, 3, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 2, 2, 2, 3.0, 3, 3, 3.0, 3.0, 3.0, 2, 2, 2, 2.5, 2, 3.0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.0, 2, 2, 2, 2.5, 3.0, 2, 2, 2, 2, 2, 2.5, 3.0, 3.0, 2, 2, 3.0, 3.0, 3.0, 3, 3, 3, 4.0, 4.0, 4.0, 3, 3, 4.0, 4.0, 4.0, 4.0, 4, 4, 4.0, 4.0, 4, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 6.0, 6.0, 6.0, 7.0, 6.667, 7, 7, 7, 7, 8.0, 8.0, 7.0, 7, 7, 7, 7, 7, 7, 7, 7, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 8.0, 7, 7, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 6], "Llama": [2.0, 0, 1, 1, 1, 1.4, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Qwen": [2.0, 2, 2.0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, "happy": {"Granite": [80, 75.47, 72.27, 72.0, 71.89, 72.22, 72.5, 72.45, 72.92, 74.16, 71.49, 72.55, 72.91, 73.65, 72.59, 72.23, 72.61, 73.03, 73.42, 73.08, 73.3, 72.77, 72.41, 72.5, 72.39, 73.12, 72.95, 73.29, 71.68, 71.59, 72.42, 72.81, 72.86, 72.44, 73.39, 73.08, 73.06, 74.12, 74.15, 73.08, 73.5, 74.2, 74.78, 73.31, 73.75, 73.2, 74.28, 73.3, 72.95, 73.66, 72.82, 73.16, 73.59, 73.3, 73.14, 73.51, 72.8, 73.37, 72.19, 72.89, 73.28, 72.67, 72.72, 71.66, 72.7, 72.09, 74.09, 74.85, 74.27, 74.08, 75.24, 74.25, 74.6, 74.93, 74.92, 73.72, 73.59, 73.69, 73.21, 74.56, 73.84, 74.27, 73.98, 73.42, 73.03, 73.47, 73.38, 73.55, 72.09, 72.64, 73.02, 73.24, 73.23, 72.47, 73.24, 72.87, 72.64, 72.91, 73.06, 72.94, 73.56, 72.83, 72.97, 74.06, 73.64, 74.22, 73.91, 74.24, 73.56, 73.66, 73.81, 73.5, 73.5, 74.28, 74.04, 72.59, 73.69, 73.66, 73.78, 73.94, 74.86, 74.25, 74.38, 75.09, 74.19, 74.27, 74.37, 74.98, 74.67, 74.72, 73.94, 74.78, 74.41, 74.11, 73.92, 73.62, 73.87, 73.62, 73.93, 74.65, 74.09, 74.17, 74.44, 74.59, 74.42, 74.03, 74.17, 74.51, 74.32, 74.42, 74.06, 73.33, 73.45, 73.51, 72.7, 73.35, 74.53, 73.58, 73.5, 72.42, 71.22, 68.67, 69.94, 70.3, 70.08, 70.43, 71.95, 72.42, 73.17, 73.97, 73.12, 73.45, 73.14, 73.62, 73.22, 73.35, 73.3, 73.95, 74.2, 72.94, 73.92, 73.49, 73.42, 74.08, 74.4, 74.37, 73.55, 73.86, 73.4, 73.31, 73.53, 72.39, 72.95, 73.47, 73.62, 74.15, 74.36, 74.19, 75.3, 74.28, 74.08, 74.64, 74.52, 74.25, 73.74, 74.03, 73.66, 73.2, 72.89, 72.56, 73.27, 73.05, 72.92, 72.94, 73.67, 71.39, 72.14, 71.58, 70.9, 70.44, 70.38, 71.48, 71.74, 71.31, 71.85, 71.41, 71.8, 71.69, 72.31, 72.72, 71.86, 71.18, 71.89, 72.49, 71.39, 71.49, 71.16, 72.38, 72.42, 71.75, 72.17, 72.18, 72.3, 72.52, 71.82, 71.41, 71.97, 71.93, 72.23, 72.06], "GLM": [80, 73.67, 72.33, 72.88, 72.36, 72.12, 72.43, 71.61, 71.58, 72.2, 71.84, 71.91, 71.63, 72.22, 71.11, 73.06, 72.2, 72.95, 72.91, 73.18, 72.5, 73.02, 73.2, 72.36, 71.78, 72.78, 72.54, 72.17, 72.08, 72.19, 71.81, 71.67, 72.0, 71.92, 71.47, 72.33, 71.68, 71.64, 71.16, 71.89, 71.89, 71.75, 72.5, 72.02, 72.66, 73.3, 73.72, 73.78, 73.22, 73.09, 74.0, 73.95, 74.23, 74.0, 73.41, 73.07, 73.25, 74.0, 72.2, 72.78, 72.55, 72.14, 73.69, 74.6, 73.91, 73.86, 75.09, 75.14, 75.54, 75.53, 75.56, 74.95, 75.31, 76.41, 76.48, 76.0, 76.29, 76.74, 76.3, 75.83, 76.5, 75.71, 76.03, 74.94, 74.61, 75.0, 75.42, 74.81, 74.72, 74.22, 74.97, 74.79, 74.84, 74.86, 75.12, 74.05, 75.11, 75.03, 75.36, 74.93, 74.29, 74.12, 75.79, 74.97, 75.36, 75.11, 74.64, 75.19, 76.41, 75.23, 75.19, 75.91, 76.45, 76.94, 76.14, 74.89, 74.95, 74.54, 74.19, 75.7, 75.56, 74.64, 74.72, 74.97, 74.19, 73.99, 74.77, 74.65, 74.11, 75.12, 74.76, 74.2, 73.94, 75.56, 75.54, 73.91, 74.09, 74.23, 74.8, 74.98, 74.73, 74.84, 75.99, 74.64, 75.73, 74.95, 75.62, 74.9, 75.91, 75.37, 75.59, 75.48, 75.5, 75.91, 75.31, 75.78, 75.66, 74.95, 74.49, 73.61, 72.86, 73.62, 73.74, 74.3, 73.5, 73.67, 73.05, 74.77, 75.31, 74.78, 75.41, 74.61, 75.12, 74.39, 74.05, 75.0, 75.47, 75.61, 74.98, 74.3, 73.88, 74.11, 75.14, 75.36, 75.12, 75.09, 74.25, 74.64, 74.88, 73.73, 73.7, 74.09, 74.19, 75.44, 73.81, 74.23, 73.89, 74.41, 74.37, 74.57, 73.8, 73.53, 74.15, 73.03, 73.61, 73.62, 73.72, 72.86, 73.68, 73.44, 73.56, 73.66, 73.0, 72.26, 72.5, 72.58, 72.96, 71.92, 73.56, 73.31, 74.03, 73.28, 73.01, 73.66, 73.53, 73.94, 73.75, 73.61, 73.42, 73.87, 74.81, 74.19, 74.44, 74.34, 74.33, 74.68, 74.03, 74.65, 74.89, 75.36, 75.53, 74.8, 75.47, 74.91, 75.23, 76.08, 77.22, 77.19, 76.18, 75.22], "Ministral": [80, 74.14, 72.35, 72.5, 71.47, 73.24, 72.17, 73.8, 73.03, 73.08, 73.53, 73.67, 72.39, 72.35, 73.56, 73.47, 72.44, 73.42, 73.37, 73.73, 73.47, 74.15, 73.69, 73.59, 73.28, 73.69, 73.33, 74.8, 73.7, 73.71, 74.29, 73.84, 72.54, 74.06, 73.78, 74.65, 73.89, 73.98, 74.79, 72.63, 72.94, 73.89, 73.8, 72.91, 72.13, 73.05, 72.28, 72.72, 73.57, 73.34, 73.94, 73.44, 74.62, 73.86, 73.33, 74.68, 74.2, 73.75, 73.26, 73.55, 73.95, 73.35, 73.11, 73.17, 72.97, 72.4, 73.59, 74.58, 74.84, 74.0, 76.17, 75.02, 74.04, 73.44, 73.92, 73.8, 74.19, 75.28, 75.08, 75.0, 73.75, 73.69, 73.58, 73.92, 73.43, 73.33, 74.12, 73.82, 73.61, 74.52, 75.33, 74.55, 72.43, 73.12, 73.12, 72.54, 73.42, 73.58, 73.59, 73.14, 73.34, 74.38, 72.89, 73.92, 72.23, 73.47, 73.83, 73.33, 73.72, 73.42, 72.97, 72.75, 73.2, 73.1, 73.28, 72.52, 73.77, 73.45, 72.62, 73.34, 73.65, 73.03, 73.91, 71.68, 73.53, 73.42, 73.04, 73.52, 73.1, 72.7, 71.78, 72.25, 72.06, 73.48, 72.59, 73.01, 72.35, 73.03, 72.76, 73.45, 73.25, 73.08, 73.34, 73.09, 73.03, 72.19, 72.83, 72.52, 73.52, 73.53, 72.4, 74.78, 72.89, 72.97, 72.39, 73.75, 73.41, 71.69, 72.86, 72.69, 72.66, 70.77, 72.83, 73.35, 74.3, 72.58, 73.34, 73.98, 73.95, 73.47, 74.36, 74.56, 74.41, 74.77, 74.35, 74.55, 74.44, 75.33, 75.36, 74.69, 74.35, 73.85, 73.95, 74.61, 74.65, 74.89, 73.8, 73.77, 73.3, 74.09, 74.58, 74.4, 74.69, 74.7, 73.93, 73.94, 73.83, 74.83, 74.23, 74.23, 74.3, 73.61, 73.36, 73.36, 72.94, 73.34, 73.7, 73.81, 72.97, 72.53, 72.21, 72.91, 73.67, 73.29, 74.44, 73.22, 74.11, 72.94, 74.39, 73.99, 73.16, 74.38, 72.99, 74.86, 74.42, 74.07, 73.17, 73.43, 73.61, 74.69, 73.73, 74.06, 72.3, 73.31, 72.67, 73.16, 73.62, 75.09, 73.49, 73.48, 74.79, 74.09, 74.88, 73.69, 74.88, 74.67, 73.81, 73.69, 73.53, 74.2], "Llama": [80, 71.35, 69.64, 70.66, 69.35, 69.37, 66.84, 67.41, 66.89, 66.48, 66.27, 63.8, 64.15, 63.38, 64.77, 64.93, 65.27, 63.99, 64.11, 64.72, 63.7, 63.65, 63.81, 64.69, 62.79, 65.46, 64.72, 64.58, 65.41, 63.52, 62.87, 63.98, 63.32, 63.32, 63.67, 62.13, 62.9, 63.52, 62.68, 61.97, 59.92, 59.09, 61.83, 59.54, 61.09, 60.02, 60.76, 60.59, 61.97, 60.46, 61.6, 60.87, 62.39, 59.85, 61.76, 59.33, 60.32, 59.3, 60.98, 60.96, 61.48, 60.47, 60.56, 60.19, 61.46, 60.27, 61.37, 61.75, 61.12, 60.52, 61.38, 60.57, 60.11, 61.51, 61.32, 60.99, 61.09, 60.09, 60.82, 61.25, 60.11, 60.39, 61.88, 59.59, 61.72, 60.48, 61.28, 60.81, 62.56, 62.38, 61.78, 61.77, 60.39, 60.2, 61.09, 60.99, 61.49, 61.97, 62.2, 62.15, 61.05, 62.09, 61.86, 63.69, 62.47, 61.76, 61.4, 63.03, 62.36, 61.83, 60.3, 58.71, 58.45, 58.1, 61.6, 61.59, 60.67, 60.88, 62.69, 62.34, 62.78, 62.48, 61.82, 63.45, 62.31, 62.63, 62.2, 61.81, 61.52, 63.02, 61.98, 62.48, 61.49, 60.94, 59.98, 61.57, 61.88, 63.11, 61.39, 61.73, 62.17, 61.27, 60.58, 62.24, 63.31, 62.73, 62.72, 64.19, 64.2, 61.17, 60.8, 61.46, 61.25, 63.31, 64.56, 65.45, 65.03, 62.62, 62.91, 62.53, 63.0, 62.91, 62.76, 61.9, 64.14, 65.53, 65.48, 63.38, 65.47, 65.08, 65.92, 64.28, 63.72, 64.31, 63.45, 64.57, 65.05, 63.7, 62.6, 63.59, 64.73, 64.97, 63.61, 65.19, 64.46, 63.4, 60.53, 60.51, 61.92, 63.28, 63.35, 64.49, 63.99, 63.96, 63.64, 63.71, 64.22, 65.36, 65.81, 65.67, 64.42, 64.89, 64.86, 64.06, 66.11, 63.1, 63.48, 63.76, 64.02, 65.2, 65.25, 63.83, 62.9, 65.36, 65.47, 62.76, 62.74, 62.35, 62.1, 60.6, 61.37, 63.82, 63.45, 63.73, 64.89, 64.26, 63.36, 63.44, 62.95, 63.87, 63.46, 63.95, 63.96, 61.97, 64.03, 63.3, 61.41, 61.91, 64.19, 62.77, 65.81, 65.37, 66.05, 65.59, 64.13, 63.51, 64.14, 63.61, 65.17, 64.62], "Qwen": [80, 75.62, 71.42, 71.81, 70.35, 70.64, 69.35, 68.91, 67.97, 67.81, 67.58, 68.28, 68.25, 67.08, 68.72, 69.44, 68.63, 68.52, 67.23, 66.64, 66.94, 66.39, 66.56, 66.27, 65.57, 64.89, 65.81, 66.75, 66.69, 66.14, 66.22, 64.75, 63.73, 64.56, 63.81, 64.55, 64.93, 64.86, 64.62, 65.34, 65.64, 66.63, 64.23, 64.34, 64.89, 64.53, 63.6, 62.62, 64.82, 63.84, 63.04, 64.52, 63.92, 63.65, 62.97, 62.79, 64.01, 65.0, 62.78, 63.75, 63.8, 64.47, 64.08, 63.99, 63.81, 63.05, 63.53, 63.37, 63.84, 64.66, 65.86, 63.62, 65.88, 64.48, 65.67, 66.31, 64.95, 65.95, 64.36, 63.98, 64.0, 63.89, 61.88, 63.37, 62.59, 63.71, 64.33, 65.29, 64.14, 62.51, 64.17, 63.3, 63.8, 63.46, 63.4, 63.51, 64.44, 63.75, 64.11, 63.2, 64.09, 64.52, 65.61, 64.61, 63.69, 63.8, 63.98, 64.8, 64.47, 63.71, 62.7, 63.9, 63.7, 63.57, 63.77, 63.18, 64.2, 63.74, 63.92, 63.35, 64.22, 64.54, 63.35, 63.17, 64.22, 63.69, 63.27, 63.51, 63.7, 64.03, 63.04, 64.97, 64.24, 64.36, 64.36, 64.33, 64.44, 63.01, 63.59, 64.48, 64.18, 63.38, 63.84, 65.17, 63.91, 63.72, 64.72, 64.17, 61.88, 63.27, 62.76, 63.4, 63.59, 64.51, 63.71, 63.53, 63.8, 63.02, 62.84, 62.42, 61.76, 62.02, 62.58, 63.84, 63.72, 64.79, 64.13, 66.09, 64.88, 65.33, 63.88, 62.65, 63.83, 65.11, 65.4, 65.67, 67.27, 66.94, 66.23, 66.47, 66.29, 66.25, 66.14, 67.69, 68.86, 67.38, 67.81, 68.14, 68.56, 68.28, 69.06, 68.79, 69.75, 68.48, 68.31, 68.0, 67.09, 68.97, 69.09, 67.62, 67.57, 68.88, 69.28, 68.4, 67.17, 67.59, 67.39, 67.55, 67.43, 68.66, 69.14, 68.97, 67.59, 69.24, 69.05, 66.92, 66.94, 67.53, 68.05, 66.53, 68.26, 68.32, 66.58, 68.0, 69.59, 67.6, 68.16, 67.41, 66.15, 67.16, 68.41, 67.64, 66.9, 66.86, 66.95, 66.97, 65.83, 66.84, 67.61, 66.89, 67.36, 66.86, 67.12, 67.86, 68.24, 66.81, 67.0, 65.92, 66.99, 66.81]}}, "paper": {"gini": 0.6685, "top": 42.2, "poor": 22, "ties": 453, "couples": 27, "topKept": null, "tiesKept": null, "couplesKept": null}};
+range = "full";
+function render() {
+  const s = state, one = (id, title, sub, values, fmt, extra) => ({ id, title, sub, lines: [{ name: title, color: "var(--c1)", values }], fmt, ...extra });
+  const many = (id, title, sub, from, fmt, extra) => ({ id, title, sub, from: 1, lines: MODELS.map(m => ({ name: m, color: COLOR[m], values: smooth(from[m]) })), fmt, ...extra });
+  for (const c of [
+    one("gini", "财富基尼系数", "越接近 1，贫富差距越大", s.town.gini, v => num(v, 2), { zero: true, paper: [s.paper.gini] }),
+    one("top", "最富十人占全镇财富", "百分比", s.town.top, v => num(v, 1), { zero: true, paper: [s.paper.top] }),
+    one("poor", "净资产不为正的居民", "人数，共 100 人", s.town.poor, v => num(v), { zero: true, paper: [s.paper.poor] }),
+    one("ties", "朋友关系", "对数", s.town.ties, v => num(v), { zero: true, paper: [s.paper.ties] }),
+  ]) chart($("town"), c);
+  for (const c of [
+    many("worth", "净资产中位数", "模拟币", s.groups.worth, v => num(v, 1), { zero: true }),
+    many("seats", "前十名里占几席", "平均分布时每组 2 席", s.groups.seats, v => num(v, 1), { zero: true }),
+  ]) chart($("groups"), c);
+}
+render();
+let wide = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; render(); } });
+</script></body></html>
